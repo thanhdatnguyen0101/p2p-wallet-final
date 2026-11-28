@@ -4,9 +4,7 @@
 
 Nhóm 9: Nguyễn Phan Nhân (52400143), Nguyễn Thành Đạt (52400007).
 
-Hệ thống ví điện tử chuyển tiền P2P theo kiến trúc **microservices**. Đây là bản phát triển tiếp từ đồ án giữa kỳ (thư mục `p2p-wallet`). Mọi kỹ thuật mới đều lấy từ tài liệu môn học **CS504070 – FastAPI Tutorials** (https://fastapi-docs.duonghuuphuc.com).
-
-![Kiến trúc](docs/diagrams/architecture.png)
+Hệ thống ví điện tử chuyển tiền P2P theo kiến trúc **microservices**. Đây là bản phát triển tiếp từ đồ án giữa kỳ (thư mục `p2p-wallet`).
 
 ## 1. Các service
 

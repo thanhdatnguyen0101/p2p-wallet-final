@@ -4,7 +4,7 @@ direction right
 Người dùng [shape: oval, icon: user, color: blue]
 Admin [shape: oval, icon: shield, color: red]
 
-Hệ thống P2P Wallet Pro [color: gray] {
+Hệ thống P2P Wallet Transfer [color: gray] {
   Tài khoản [color: blue] {
     Đăng ký [shape: oval]
     Đăng nhập [shape: oval]

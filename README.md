@@ -1,4 +1,4 @@
-# P2P Wallet Pro – Đồ án cuối kỳ (Kiến trúc Hướng Dịch Vụ – 504070)
+# P2P Wallet Transfer – Đồ án cuối kỳ (Kiến trúc Hướng Dịch Vụ – 504070)
 
 > Hướng dẫn kiểm thử chi tiết: [HUONG_DAN_TEST.md](HUONG_DAN_TEST.md). Phần mở rộng (Contact Service, Hello API) tách riêng trong thư mục [mo_rong/](mo_rong/README.md).
 

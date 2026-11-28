@@ -1,6 +1,6 @@
 # PHẦN MỞ RỘNG – CONTACT SERVICE VÀ HELLO API
 
-Thư mục này tách riêng khỏi hệ thống chính. Hệ thống P2P Wallet Pro (6 container, 36 kiểm thử) chạy và kiểm thử bình thường mà không cần thư mục này. Nội dung ở đây dùng để luyện và trả lời khi được yêu cầu viết thêm service sau buổi demo.
+Thư mục này tách riêng khỏi hệ thống chính. Hệ thống P2P Wallet Transfer (6 container, 36 kiểm thử) chạy và kiểm thử bình thường mà không cần thư mục này. Nội dung ở đây dùng để luyện và trả lời khi được yêu cầu viết thêm service sau buổi demo.
 
 ```text
 mo_rong/
@@ -56,7 +56,7 @@ docker compose -f docker-compose.yml -f mo_rong/docker-compose.mo-rong.yml down
 Thầy có thể yêu cầu viết thêm một service ngay khi vấn đáp, ví dụ "viết một API FastAPI và cho nó hiện trên Swagger UI". Tài liệu này chia làm 2 phần:
 
 * **Phần A – Viết nhanh một FastAPI độc lập hiện trên Swagger** (khoảng 10–15 phút). Mã mẫu: `mo_rong/hello_api/main.py`.
-* **Phần B – Viết service mở rộng gắn vào hệ thống P2P Wallet** (dùng JWT, gọi service khác, có CSDL riêng, chạy trong Docker, có test). Mã mẫu: `mo_rong/contact_service/`.
+* **Phần B – Viết service mở rộng gắn vào hệ thống P2P Wallet Transfer** (dùng JWT, gọi service khác, có CSDL riêng, chạy trong Docker, có test). Mã mẫu: `mo_rong/contact_service/`.
 
 Mọi kiến thức đều lấy từ tài liệu môn học https://fastapi-docs.duonghuuphuc.com. Tên bài được ghi trong ngoặc ở từng bước.
 

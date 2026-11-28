@@ -45,7 +45,7 @@ def generate_otp(payload: OtpGenerate, background_tasks: BackgroundTasks):
         subject = f"[{code}] Mã xác thực giao dịch #{payload.transaction_id}"
         body = f"Mã OTP xác nhận giao dịch #{payload.transaction_id} của bạn là: {code}\nMã có hiệu lực {OTP_TTL_MINUTES} phút. Không chia sẻ mã cho bất kỳ ai."
     else:
-        subject = f"[{code}] Mã khôi phục mật khẩu P2P Wallet"
+        subject = f"[{code}] Mã khôi phục mật khẩu P2P Wallet Transfer"
         body = f"Mã OTP đặt lại mật khẩu của bạn là: {code}\nMã có hiệu lực {OTP_TTL_MINUTES} phút. Nếu không phải bạn yêu cầu, hãy bỏ qua email này."
     background_tasks.add_task(send_email, EmailNotification(recipient=payload.email, subject=subject, message=body), f"otp-{otp_id}")
     logger.info("Sinh OTP #%s (%s)", otp_id, payload.purpose)

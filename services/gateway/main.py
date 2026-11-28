@@ -60,7 +60,7 @@ STATIC_FILES = {
 }
 
 app = FastAPI(
-    title="P2P Wallet API Gateway",
+    title="P2P Wallet Transfer API Gateway",
     description="Điểm vào duy nhất cho client: định tuyến tới các service, sinh X-Request-ID để truy vết, chặn API nội bộ, kiểm tra sức khoẻ toàn hệ thống.",
     version="3.0.0",
 )

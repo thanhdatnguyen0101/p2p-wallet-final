@@ -1,0 +1,79 @@
+title Hình 3.3 – Mô hình dữ liệu theo mẫu Database per Service
+notation crows-foot
+
+users [icon: user, color: blue] {
+  id integer pk
+  username text unique
+  email text unique
+  full_name text
+  hashed_password text
+  role text
+  disabled integer
+  created_at text
+}
+
+wallets [icon: credit-card, color: teal] {
+  id integer pk
+  user_id integer unique
+  balance integer
+  currency text
+}
+
+ledger [icon: book, color: teal] {
+  id integer pk
+  wallet_id integer fk
+  transaction_id integer
+  type text
+  amount integer
+  balance_after integer
+  created_at text
+}
+
+transactions [icon: repeat, color: green] {
+  id integer pk
+  sender_wallet_id integer
+  receiver_wallet_id integer
+  sender_user_id integer
+  receiver_user_id integer
+  amount integer
+  status text
+  failure_reason text
+  created_at text
+  updated_at text
+}
+
+idempotency_keys [icon: key, color: green] {
+  user_id integer pk
+  idempotency_key text pk
+  endpoint text
+  request_hash text
+  status_code integer
+  response_body text
+}
+
+otp_codes [icon: lock, color: purple] {
+  id integer pk
+  purpose text
+  transaction_id integer
+  email text
+  code_hash text
+  expires_at text
+  attempts integer
+  is_used integer
+}
+
+email_logs [icon: mail, color: purple] {
+  id integer pk
+  idempotency_key text unique
+  message_id text
+  recipient text
+  status text
+  detail text
+}
+
+ledger.wallet_id > wallets.id
+wallets.user_id - users.id
+transactions.sender_wallet_id > wallets.id
+ledger.transaction_id > transactions.id
+otp_codes.transaction_id > transactions.id
+idempotency_keys.user_id > users.id

@@ -1,0 +1,95 @@
+x-common-env: &common-env
+  APP_ENV: docker
+  DATA_DIR: /app/data
+  KEYS_DIR: /app/keys
+  INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-key-change-me}
+  USER_SERVICE_URL: http://user-service:8000
+  WALLET_SERVICE_URL: http://wallet-service:8000
+  TRANSFER_SERVICE_URL: http://transfer-service:8000
+  NOTIFICATION_SERVICE_URL: http://notification-service:8000
+  EMAIL_PROVIDER_URL: http://mock-mail:8000
+  PUBLIC_GATEWAY_URL: http://localhost:${GATEWAY_PORT:-8000}
+
+services:
+
+  mock-mail:
+    build:
+      context: .
+      dockerfile: services/mail_provider/Dockerfile
+    ports:
+      - "${MAIL_PORT:-9000}:8000"
+    environment:
+      EMAIL_API_KEY: ${EMAIL_API_KEY:-demo-secret-key}
+      NOTIFICATION_WEBHOOK_URL: http://notification-service:8000/webhooks/email-status
+
+  user-service:
+    build:
+      context: .
+      dockerfile: services/user_service/Dockerfile
+    ports:
+      - "${USER_PORT:-8001}:8000"
+    environment:
+      <<: *common-env
+    volumes:
+      - ./data/user_service:/app/data/user_service
+      - ./keys:/app/keys:ro
+
+  wallet-service:
+    build:
+      context: .
+      dockerfile: services/wallet_service/Dockerfile
+    ports:
+      - "${WALLET_PORT:-8002}:8000"
+    environment:
+      <<: *common-env
+    volumes:
+      - ./data/wallet_service:/app/data/wallet_service
+      - ./keys/public_key.pem:/app/keys/public_key.pem:ro
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: services/notification_service/Dockerfile
+    ports:
+      - "${NOTIFICATION_PORT:-8003}:8000"
+    environment:
+      <<: *common-env
+      EMAIL_API_KEY: ${EMAIL_API_KEY:-demo-secret-key}
+      SHOW_DEMO_OTP: ${SHOW_DEMO_OTP:-false}
+    volumes:
+      - ./data/notification_service:/app/data/notification_service
+      - ./keys/public_key.pem:/app/keys/public_key.pem:ro
+    depends_on:
+      - mock-mail
+      - user-service
+
+  transfer-service:
+    build:
+      context: .
+      dockerfile: services/transfer_service/Dockerfile
+    ports:
+      - "${TRANSFER_PORT:-8004}:8000"
+    environment:
+      <<: *common-env
+    volumes:
+      - ./data/transfer_service:/app/data/transfer_service
+      - ./keys/public_key.pem:/app/keys/public_key.pem:ro
+    depends_on:
+      - wallet-service
+      - notification-service
+
+  gateway:
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+    ports:
+      - "${GATEWAY_PORT:-8000}:8000"
+    environment:
+      <<: *common-env
+      PUBLIC_WS_URL: ws://localhost:${NOTIFICATION_PORT:-8003}/ws/notifications
+      PUBLIC_MAIL_URL: http://localhost:${MAIL_PORT:-9000}/inbox
+    depends_on:
+      - user-service
+      - wallet-service
+      - transfer-service
+      - notification-service

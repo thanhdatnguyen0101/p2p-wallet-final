@@ -1,0 +1,18 @@
+title Hình 3.7 – Đăng ký tài khoản với giao dịch bù trừ
+
+Người dùng [icon: monitor, color: orange]
+User Service [icon: user-check, color: blue]
+Wallet Service [icon: credit-card, color: teal]
+
+Người dùng > User Service: POST /api/auth/register
+User Service > User Service: băm mật khẩu, INSERT users
+User Service > Wallet Service: POST /api/internal/wallets (X-API-Key)
+alt [label: tạo ví thành công] {
+  Wallet Service --> User Service: 201 ví mới
+  User Service --> Người dùng: 201 tài khoản mới
+}
+else [label: Wallet lỗi hoặc timeout] {
+  Wallet Service --> User Service: lỗi
+  User Service > User Service: bù trừ – xóa user vừa tạo
+  User Service --> Người dùng: 503 đã hủy tạo tài khoản
+}

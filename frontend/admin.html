@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P2P Wallet Pro - Trang Quản Trị Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/admin">
+                <i class="bi bi-shield-lock-fill text-warning fs-3"></i>
+                <span>P2P Wallet <span class="badge bg-warning text-dark fs-6 ms-1">Admin Panel</span></span>
+            </a>
+            <div class="d-flex align-items-center gap-2" id="navAdminActions" style="display:none;">
+                <span class="text-white-50 small d-none d-md-inline me-1">Xin chào, <strong class="text-white" id="navAdminName">admin</strong></span>
+                <a href="/" class="btn btn-outline-light btn-sm rounded-pill"><i class="bi bi-box-arrow-up-right me-1"></i> Trang người dùng</a>
+                <button class="btn btn-warning btn-sm rounded-pill fw-bold" id="btnRefresh" onclick="loadAllAdminData()">
+                    <i class="bi bi-arrow-clockwise"></i> Làm mới dữ liệu
+                </button>
+                <button class="btn btn-outline-danger btn-sm rounded-pill" onclick="adminLogout()">
+                    <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="adminLoginView" class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card card-custom p-4">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-shield-lock-fill text-warning" style="font-size: 2.5rem;"></i>
+                        <h5 class="fw-bold mt-2 mb-0">Đăng Nhập Quản Trị</h5>
+                        <p class="text-muted small mb-0">Chỉ tài khoản Admin mới có quyền truy cập trang này</p>
+                    </div>
+                    <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Tên đăng nhập</label>
+                            <input type="text" id="adminLoginUser" class="form-control py-2" placeholder="Nhập username admin" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Mật khẩu</label>
+                            <input type="password" id="adminLoginPass" class="form-control py-2" placeholder="••••••••" required>
+                        </div>
+                        <div id="adminLoginError" class="text-danger small mb-3"></div>
+                        <button type="submit" class="btn btn-primary-custom w-100 py-2 fw-bold">Đăng Nhập <i class="bi bi-arrow-right ms-1"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container py-4 d-none" id="adminPanelView">
+        <!-- Thông báo lỗi nếu có -->
+        <div id="adminError" class="alert alert-danger d-none" role="alert"></div>
+
+        <!-- THỐNG KÊ CHI TIẾT THEO MICROSERVICES -->
+        <div class="row g-4 mb-4">
+
+            <!-- BẢNG 1: USERS (User Service 8001) -->
+            <div class="col-lg-6">
+                <div class="card card-custom h-100 p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0 text-primary">
+                            <i class="bi bi-people-fill me-2"></i>Danh Sách Người Dùng (Users)
+                        </h6>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">User Service</span>
+                            <button class="btn btn-primary btn-sm rounded-pill" onclick="openCreateUserModal()">
+                                <i class="bi bi-plus-lg"></i> Thêm
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tên tài khoản</th>
+                                    <th>Email</th>
+                                    <th>Ngày tạo</th>
+                                    <th class="text-end">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTable">
+                                <tr><td colspan="5" class="text-center py-3 text-muted">Đang tải...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BẢNG 2: WALLETS (Wallet Service 8002) -->
+            <div class="col-lg-6">
+                <div class="card card-custom h-100 p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0 text-success">
+                            <i class="bi bi-wallet2 me-2"></i>Danh Sách Ví Điện Tử (Wallets)
+                        </h6>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Wallet Service</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID Ví</th>
+                                    <th>Chủ sở hữu</th>
+                                    <th>Số dư hiện tại</th>
+                                    <th>Đơn vị</th>
+                                </tr>
+                            </thead>
+                            <tbody id="walletsTable">
+                                <tr><td colspan="4" class="text-center py-3 text-muted">Đang tải...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BẢNG 3: TRANSACTIONS (Transfer Service 8000) -->
+            <div class="col-lg-12">
+                <div class="card card-custom p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0 text-dark">
+                            <i class="bi bi-arrow-left-right me-2 text-warning"></i>Toàn Bộ Giao Dịch P2P (Transactions)
+                        </h6>
+                        <span class="badge bg-dark text-white">Transfer Service</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mã GD</th>
+                                    <th>Ví gửi</th>
+                                    <th>Ví nhận</th>
+                                    <th>Số tiền</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thời gian tạo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionsTable">
+                                <tr><td colspan="6" class="text-center py-3 text-muted">Đang tải...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BẢNG 4: LEDGER (Wallet Service 8002) -->
+            <div class="col-lg-12">
+                <div class="card card-custom p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0 text-danger">
+                            <i class="bi bi-journal-text me-2"></i>Sổ Cái Biến Động Số Dư (Ledger)
+                        </h6>
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Wallet Service</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID Bút toán</th>
+                                    <th>Ví bị ảnh hưởng</th>
+                                    <th>Mã GD</th>
+                                    <th>Loại bút toán</th>
+                                    <th>Biến động số tiền</th>
+                                    <th>Số dư sau GD</th>
+                                    <th>Thời gian ghi sổ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ledgerTable">
+                                <tr><td colspan="7" class="text-center py-3 text-muted">Đang tải...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal: Thêm / Sửa Người Dùng -->
+    <div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="userForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="userModalTitle">
+                            <i class="bi bi-person-plus-fill me-2"></i>Thêm Người Dùng
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="userFormError" class="alert alert-danger d-none py-2 small" role="alert"></div>
+
+                        <input type="hidden" id="userId" value="">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Tên tài khoản (username)</label>
+                            <input type="text" class="form-control" id="userUsername" placeholder="vd: duc_anh" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Email</label>
+                            <input type="email" class="form-control" id="userEmail" placeholder="vd: duc_anh@example.com" required>
+                        </div>
+
+                        <div class="mb-3" id="userPasswordGroup">
+                            <label class="form-label fw-semibold">Mật khẩu</label>
+                            <input type="password" class="form-control" id="userPassword" placeholder="Nhập mật khẩu">
+                            <div class="form-text" id="userPasswordHint">Bắt buộc khi tạo mới. Khi sửa, để trống nếu không đổi mật khẩu.</div>
+                        </div>
+
+                        <div class="mb-1" id="userBalanceGroup">
+                            <label class="form-label fw-semibold">Số dư khởi tạo (VND)</label>
+                            <input type="number" class="form-control" id="userBalance" value="1000000" min="0" step="1000">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary fw-bold" id="userFormSubmitBtn">Lưu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const USER_SERVICE = "";
+        const WALLET_SERVICE = "";
+        const TRANSFER_SERVICE = "";
+
+        const ADMIN_SESSION_KEY = "p2p_admin_session";
+        let adminToken = null;
+
+        async function adminApi(baseUrl, path, method = "GET", body = null) {
+            const headers = { "Content-Type": "application/json" };
+            if (adminToken) headers["Authorization"] = `Bearer ${adminToken}`;
+            const options = { method, headers };
+            if (body) options.body = JSON.stringify(body);
+            const res = await fetch(baseUrl + path, options);
+            const data = await res.json().catch(() => ({}));
+            if (res.status === 401 || res.status === 403) {
+                adminLogout(false);
+                throw new Error(data.error || "Phiên quản trị không hợp lệ, vui lòng đăng nhập lại");
+            }
+            if (!res.ok) throw new Error(data.error || `HTTP ${res.status} từ ${baseUrl}`);
+            return data;
+        }
+
+        async function fetchApi(baseUrl, path) {
+            return adminApi(baseUrl, path);
+        }
+
+        async function loadAllAdminData() {
+            const btn = document.getElementById("btnRefresh");
+            const errDiv = document.getElementById("adminError");
+            errDiv.classList.add("d-none");
+            errDiv.textContent = "";
+
+            if (btn) btn.disabled = true;
+
+            try {
+                const [users, wallets, transactions, ledger] = await Promise.all([
+                    fetchApi(USER_SERVICE, "/api/admin/users").then(list => list.filter(u => u.role !== "admin")),
+                    fetchApi(WALLET_SERVICE, "/api/admin/wallets"),
+                    fetchApi(TRANSFER_SERVICE, "/api/admin/transactions"),
+                    fetchApi(WALLET_SERVICE, "/api/admin/ledger")
+                ]);
+
+                // 1. Render Users
+                const uBody = document.getElementById("usersTable");
+                uBody.innerHTML = users.length ? "" : '<tr><td colspan="5" class="text-center text-muted">Không có người dùng</td></tr>';
+                users.forEach(u => {
+                    const safeUsername = String(u.username).replace(/'/g, "\\'");
+                    const safeEmail = String(u.email).replace(/'/g, "\\'");
+                    uBody.innerHTML += `
+                        <tr>
+                            <td><strong>#${u.id}</strong></td>
+                            <td class="fw-bold">${u.username}</td>
+                            <td>${u.email}</td>
+                            <td class="small text-muted">${u.created_at}</td>
+                            <td class="text-end">
+                                <button class="btn btn-outline-secondary btn-sm" onclick="openEditUserModal(${u.id}, '${safeUsername}', '${safeEmail}')" title="Sửa">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                                <button class="btn btn-outline-danger btn-sm" onclick="deleteUser(${u.id}, '${safeUsername}')" title="Xóa">
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                // 2. Render Wallets
+                const wBody = document.getElementById("walletsTable");
+                wBody.innerHTML = wallets.length ? "" : '<tr><td colspan="4" class="text-center text-muted">Không có ví nào</td></tr>';
+                wallets.forEach(w => {
+                    wBody.innerHTML += `
+                        <tr>
+                            <td><strong>#${w.id}</strong></td>
+                            <td>${w.username} (User #${w.user_id})</td>
+                            <td class="fw-bold text-success">${Number(w.balance).toLocaleString("vi-VN")} ${w.currency}</td>
+                            <td><span class="badge bg-secondary">${w.currency}</span></td>
+                        </tr>
+                    `;
+                });
+
+                // 3. Render Transactions
+                const tBody = document.getElementById("transactionsTable");
+                tBody.innerHTML = transactions.length ? "" : '<tr><td colspan="6" class="text-center text-muted">Không có giao dịch nào</td></tr>';
+                transactions.slice().reverse().forEach(t => {
+                    const statusBadge = t.status === 'SUCCESS' ? '<span class="badge bg-success">SUCCESS</span>'
+                        : t.status === 'PENDING' ? '<span class="badge bg-warning text-dark">PENDING</span>'
+                                : t.status === 'PROCESSING' ? '<span class="badge bg-info text-dark">PROCESSING</span>'
+                        : '<span class="badge bg-danger">FAILED</span>';
+
+                    tBody.innerHTML += `
+                        <tr>
+                            <td><strong>#${t.id}</strong></td>
+                            <td>Ví #${t.sender_wallet_id}</td>
+                            <td>Ví #${t.receiver_wallet_id}</td>
+                            <td class="fw-bold">${Number(t.amount).toLocaleString("vi-VN")} VND</td>
+                            <td>${statusBadge}</td>
+                            <td class="small text-muted">${t.created_at}</td>
+                        </tr>
+                    `;
+                });
+
+                // 4. Render Ledger
+                const lBody = document.getElementById("ledgerTable");
+                lBody.innerHTML = ledger.length ? "" : '<tr><td colspan="7" class="text-center text-muted">Sổ cái trống</td></tr>';
+                ledger.slice().reverse().forEach(l => {
+                    const typeBadge = l.type === 'DEBIT' 
+                        ? '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">DEBIT (-)</span>' 
+                        : '<span class="badge bg-success-subtle text-success border border-success-subtle">CREDIT (+)</span>';
+
+                    lBody.innerHTML += `
+                        <tr>
+                            <td><strong>#${l.id}</strong></td>
+                            <td>Ví #${l.wallet_id}</td>
+                            <td>GD #${l.transaction_id}</td>
+                            <td>${typeBadge}</td>
+                            <td class="${l.type === 'DEBIT' ? 'text-danger' : 'text-success'} fw-bold">
+                                ${l.type === 'DEBIT' ? '-' : '+'}${Number(l.amount).toLocaleString("vi-VN")} VND
+                            </td>
+                            <td class="fw-bold">${Number(l.balance_after).toLocaleString("vi-VN")} VND</td>
+                            <td class="small text-muted">${l.created_at}</td>
+                        </tr>
+                    `;
+                });
+
+            } catch (err) {
+                errDiv.textContent = "Không thể tải dữ liệu Admin: " + err.message;
+                errDiv.classList.remove("d-none");
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        // ===================== CRUD NGƯỜI DÙNG =====================
+
+        const userModalEl = document.getElementById("userModal");
+        const userModal = new bootstrap.Modal(userModalEl);
+        const userForm = document.getElementById("userForm");
+        const userFormError = document.getElementById("userFormError");
+
+        function showUserFormError(msg) {
+            userFormError.textContent = msg;
+            userFormError.classList.remove("d-none");
+        }
+
+        function resetUserForm() {
+            userForm.reset();
+            document.getElementById("userId").value = "";
+            userFormError.classList.add("d-none");
+            userFormError.textContent = "";
+        }
+
+        // Mở modal ở chế độ THÊM MỚI
+        function openCreateUserModal() {
+            resetUserForm();
+            document.getElementById("userModalTitle").innerHTML = '<i class="bi bi-person-plus-fill me-2"></i>Thêm Người Dùng';
+            document.getElementById("userFormSubmitBtn").textContent = "Tạo người dùng";
+            document.getElementById("userPassword").required = true;
+            document.getElementById("userPasswordHint").textContent = "Bắt buộc khi tạo mới.";
+            document.getElementById("userBalanceGroup").classList.remove("d-none");
+            document.getElementById("userBalance").value = 1000000;
+            userModal.show();
+        }
+
+        // Mở modal ở chế độ SỬA
+        function openEditUserModal(id, username, email) {
+            resetUserForm();
+            document.getElementById("userModalTitle").innerHTML = '<i class="bi bi-pencil-square me-2"></i>Sửa Người Dùng #' + id;
+            document.getElementById("userFormSubmitBtn").textContent = "Lưu thay đổi";
+            document.getElementById("userId").value = id;
+            document.getElementById("userUsername").value = username;
+            document.getElementById("userEmail").value = email;
+            document.getElementById("userPassword").required = false;
+            document.getElementById("userPasswordHint").textContent = "Để trống nếu không muốn đổi mật khẩu.";
+            document.getElementById("userBalanceGroup").classList.add("d-none"); // Không sửa số dư ở đây, dùng ở bảng Wallets/Ledger
+            userModal.show();
+        }
+
+        // Submit form: tạo mới hoặc cập nhật
+        userForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            userFormError.classList.add("d-none");
+
+            const id = document.getElementById("userId").value;
+            const username = document.getElementById("userUsername").value.trim();
+            const email = document.getElementById("userEmail").value.trim();
+            const password = document.getElementById("userPassword").value.trim();
+            const submitBtn = document.getElementById("userFormSubmitBtn");
+
+            submitBtn.disabled = true;
+            try {
+                if (id) {
+                    // CẬP NHẬT
+                    const body = { username, email };
+                    if (password) body.password = password;
+                    await adminApi(USER_SERVICE, `/api/admin/users/${id}`, "PUT", body);
+                } else {
+                    // TẠO MỚI
+                    if (!password) throw new Error("Vui lòng nhập mật khẩu");
+                    const initial_balance = Number(document.getElementById("userBalance").value) || 0;
+                    await adminApi(USER_SERVICE, "/api/admin/users", "POST", { username, email, password, initial_balance });
+                }
+
+                userModal.hide();
+                await loadAllAdminData();
+            } catch (err) {
+                showUserFormError(err.message);
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Xóa người dùng
+        async function deleteUser(id, username) {
+            if (!confirm(`Xác nhận xóa người dùng "${username}" (#${id})?\nHành động này không thể hoàn tác.`)) return;
+
+            try {
+                await adminApi(USER_SERVICE, `/api/admin/users/${id}`, "DELETE");
+                await loadAllAdminData();
+            } catch (err) {
+                alert("Không thể xóa: " + err.message);
+            }
+        }
+
+        // ===================== ĐĂNG NHẬP ADMIN =====================
+        // Logic giống hệt đăng nhập người dùng thường (gọi chung /api/login
+        // ở USER_SERVICE), chỉ khác là bắt buộc tài khoản phải có is_admin = 1.
+
+        // Hiện Admin Panel (dùng chung cho cả 2 trường hợp: đăng nhập thủ công
+        // tại đây, hoặc được chuyển thẳng từ trang người dùng sang)
+        async function enterAdminPanel(username) {
+            document.getElementById("navAdminName").textContent = username;
+            document.getElementById("navAdminActions").style.display = "flex";
+            document.getElementById("adminLoginView").classList.add("d-none");
+            document.getElementById("adminPanelView").classList.remove("d-none");
+            await loadAllAdminData();
+        }
+
+        async function handleAdminLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById("adminLoginUser").value.trim();
+            const password = document.getElementById("adminLoginPass").value.trim();
+            const errorBox = document.getElementById("adminLoginError");
+            errorBox.textContent = "";
+
+            try {
+                const res = await fetch(`${USER_SERVICE}/api/auth/token`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: new URLSearchParams({ username, password }),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error === "Incorrect username or password" ? "Sai tên đăng nhập hoặc mật khẩu!" : (data.error || "Đăng nhập thất bại"));
+
+                const meRes = await fetch(`${USER_SERVICE}/api/users/me`, { headers: { "Authorization": `Bearer ${data.access_token}` } });
+                const me = await meRes.json();
+                if (!meRes.ok || me.role !== "admin") {
+                    throw new Error("Tài khoản này không có quyền quản trị!");
+                }
+
+                adminToken = data.access_token;
+                sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({ username: me.username, token: adminToken }));
+                await enterAdminPanel(me.username);
+            } catch (err) {
+                errorBox.textContent = err.message;
+            }
+        }
+
+        function adminLogout(callServer = true) {
+            adminToken = null;
+            sessionStorage.removeItem(ADMIN_SESSION_KEY);
+            document.getElementById("adminPanelView").classList.add("d-none");
+            document.getElementById("navAdminActions").style.display = "none";
+            document.getElementById("adminLoginView").classList.remove("d-none");
+            document.getElementById("adminLoginForm").reset();
+            document.getElementById("adminLoginError").textContent = "";
+        }
+
+        // Mở trang /admin: nếu đã có phiên admin hợp lệ (vừa đăng nhập ở trang
+        // người dùng, hoặc đang trong cùng tab từ trước) -> vào thẳng Admin Panel,
+        // không bắt đăng nhập lại.
+        document.addEventListener("DOMContentLoaded", () => {
+            const saved = sessionStorage.getItem(ADMIN_SESSION_KEY);
+            if (saved) {
+                try {
+                    const { username, token } = JSON.parse(saved);
+                    if (username && token) {
+                        adminToken = token;
+                        enterAdminPanel(username);
+                    } else {
+                        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+                    }
+                } catch (e) {
+                    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+                }
+            }
+        });
+
+        window.handleAdminLogin = handleAdminLogin;
+        window.adminLogout = adminLogout;
+    </script>
+</body>
+</html>

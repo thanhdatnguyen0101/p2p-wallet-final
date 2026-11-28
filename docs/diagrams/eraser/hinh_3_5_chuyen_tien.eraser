@@ -1,0 +1,30 @@
+title Hình 3.5 – Luồng chuyển tiền
+
+Người dùng [icon: monitor, color: orange]
+API Gateway [icon: shuffle, color: orange]
+Transfer Service [icon: repeat, color: green]
+Wallet Service [icon: credit-card, color: teal]
+Notification Service [icon: bell, color: purple]
+MockMail [icon: mail, color: red]
+
+Người dùng > API Gateway: POST /api/transfers (JWT, Idempotency-Key)
+API Gateway > Transfer Service: chuyển tiếp + X-Request-ID
+Transfer Service > Wallet Service: tra ví gửi và ví nhận
+Wallet Service --> Transfer Service: chủ ví, số dư
+Transfer Service > Transfer Service: lưu giao dịch PENDING
+Transfer Service > Notification Service: tạo OTP
+Notification Service > MockMail: gửi email OTP
+Transfer Service --> Người dùng: 201 PENDING
+
+Người dùng > API Gateway: POST /api/transfers/{id}/confirm (OTP)
+API Gateway > Transfer Service: chuyển tiếp
+Transfer Service > Transfer Service: PENDING sang PROCESSING (chỉ 1 request thắng)
+Transfer Service > Notification Service: kiểm tra OTP
+Notification Service --> Transfer Service: hợp lệ
+Transfer Service > Wallet Service: transfer-execute
+Wallet Service > Wallet Service: BEGIN IMMEDIATE, ghi DEBIT và CREDIT
+Wallet Service --> Transfer Service: số dư mới
+Transfer Service > Transfer Service: PROCESSING sang SUCCESS
+Transfer Service --> Người dùng: 200 SUCCESS
+Transfer Service --> Notification Service: sự kiện hoàn tất (tác vụ nền)
+Notification Service --> Người dùng: WebSocket báo người nhận

@@ -1,0 +1,44 @@
+title Hình 3.2 – Kiến trúc microservices P2P Wallet Pro
+direction right
+
+Trình duyệt Web [icon: monitor, color: orange]
+pytest httpx [icon: check-square, color: orange, label: "pytest + httpx"]
+
+Docker Compose [icon: docker, color: gray] {
+  API Gateway [icon: shuffle, color: orange, label: "API Gateway :8000"]
+  User Service :8001 [color: blue] {
+    User API [icon: user-check, color: blue, label: "Auth, JWT RS256"]
+    User DB [icon: database, color: blue, label: "SQLite riêng"]
+  }
+  Transfer Service :8004 [color: green] {
+    Transfer API [icon: repeat, color: green, label: "Chuyển tiền, đối soát"]
+    Transfer DB [icon: database, color: green, label: "SQLite riêng"]
+  }
+  Wallet Service :8002 [color: teal] {
+    Wallet API [icon: credit-card, color: teal, label: "Số dư, sổ cái"]
+    Wallet DB [icon: database, color: teal, label: "SQLite riêng"]
+  }
+  Notification Service :8003 [color: purple] {
+    Notification API [icon: bell, color: purple, label: "OTP, WebSocket"]
+    Notification DB [icon: database, color: purple, label: "SQLite riêng"]
+  }
+  MockMail :9000 [color: red] {
+    MockMail [icon: mail, color: red, label: "Email bên thứ ba"]
+  }
+}
+
+Trình duyệt Web > API Gateway: REST + JWT
+pytest httpx > API Gateway
+API Gateway > User API
+API Gateway > Transfer API
+API Gateway > Wallet API
+API Gateway > Notification API
+User API - User DB
+Transfer API - Transfer DB
+Wallet API - Wallet DB
+Notification API - Notification DB
+User API --> Wallet API: tạo ví
+Transfer API --> Wallet API: ghi sổ
+Transfer API --> Notification API: OTP
+Notification API > MockMail: gửi email
+Trình duyệt Web --> Notification API: WebSocket

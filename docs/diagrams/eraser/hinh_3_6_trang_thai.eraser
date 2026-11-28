@@ -1,0 +1,15 @@
+title Hình 3.6 – Máy trạng thái của giao dịch
+direction right
+
+Bắt đầu [shape: oval, color: gray]
+PENDING [color: yellow]
+PROCESSING [color: blue]
+SUCCESS [color: green]
+FAILED [color: red]
+
+Bắt đầu > PENDING: tạo OTP thành công
+PENDING > PROCESSING: xác nhận OTP
+PROCESSING > SUCCESS: OTP đúng, ghi sổ xong
+PROCESSING > FAILED: sai 5 lần, thiếu số dư
+PENDING > FAILED: quá 5 phút
+Bắt đầu > FAILED: không tạo được OTP

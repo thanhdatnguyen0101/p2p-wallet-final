@@ -1,0 +1,22 @@
+services:
+
+  contact-service:
+    build:
+      context: .
+      dockerfile: mo_rong/contact_service/Dockerfile
+    ports:
+      - "${CONTACT_PORT:-8005}:8000"
+    environment:
+      APP_ENV: docker
+      DATA_DIR: /app/data
+      KEYS_DIR: /app/keys
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-key-change-me}
+      USER_SERVICE_URL: http://user-service:8000
+      WALLET_SERVICE_URL: http://wallet-service:8000
+      PUBLIC_GATEWAY_URL: http://localhost:${GATEWAY_PORT:-8000}
+    volumes:
+      - ./data/contact_service:/app/data/contact_service
+      - ./keys/public_key.pem:/app/keys/public_key.pem:ro
+    depends_on:
+      - wallet-service
+      - user-service

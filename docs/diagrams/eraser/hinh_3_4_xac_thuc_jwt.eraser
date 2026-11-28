@@ -1,0 +1,20 @@
+title Hình 3.4 – Xác thực JWT RS256
+
+Client [icon: monitor, color: orange]
+API Gateway [icon: shuffle, color: orange]
+User Service [icon: user-check, color: blue]
+Wallet Service [icon: credit-card, color: teal]
+
+Client > API Gateway: POST /api/auth/token (username, password)
+API Gateway > User Service: chuyển tiếp
+User Service > User Service: kiểm tra mật khẩu Argon2, ký JWT bằng private key
+User Service --> Client: access_token
+Client > API Gateway: GET /api/wallets/me (Bearer token)
+API Gateway > Wallet Service: chuyển tiếp
+Wallet Service > Wallet Service: kiểm tra chữ ký bằng public key
+alt [label: token hợp lệ] {
+  Wallet Service --> Client: 200 thông tin ví
+}
+else [label: sai chữ ký hoặc hết hạn] {
+  Wallet Service --> Client: 401
+}

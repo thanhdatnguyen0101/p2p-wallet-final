@@ -1,0 +1,31 @@
+title Hình 3.1 – Sơ đồ Use Case
+direction right
+
+Người dùng [shape: oval, icon: user, color: blue]
+Admin [shape: oval, icon: shield, color: red]
+
+Hệ thống P2P Wallet Pro [color: gray] {
+  Tài khoản [color: blue] {
+    Đăng ký [shape: oval]
+    Đăng nhập [shape: oval]
+    Quên mật khẩu [shape: oval]
+  }
+  Ví và chuyển tiền [color: green] {
+    Xem số dư và sao kê [shape: oval]
+    Tra cứu ví người nhận [shape: oval]
+    Tạo lệnh chuyển tiền [shape: oval]
+    Xác nhận OTP [shape: oval]
+    Nhận thông báo tiền đến [shape: oval]
+  }
+  Quản trị [color: red] {
+    Quản lý người dùng [shape: oval]
+    Xem ví giao dịch sổ cái [shape: oval]
+    Chạy đối soát [shape: oval]
+  }
+}
+
+Người dùng > Tài khoản
+Người dùng > Ví và chuyển tiền
+Admin > Đăng nhập
+Admin > Quản trị
+Tạo lệnh chuyển tiền --> Xác nhận OTP: include
